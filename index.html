@@ -660,6 +660,107 @@
       .form-row { grid-template-columns: 1fr; }
       .card-row { grid-template-columns: 1fr 1fr; }
     }
+
+    /* ─── PRODUCT DETAIL OVERLAY ─── */
+    .pd-overlay {
+      position: fixed; inset: 0; z-index: 2500;
+      background: rgba(2,2,10,.97); backdrop-filter: blur(20px);
+      overflow-y: auto;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .pd-overlay.open { opacity: 1; pointer-events: all; }
+
+    .pd-inner {
+      max-width: 860px; margin: 0 auto; padding: 5rem 2rem 4rem;
+    }
+    .pd-close {
+      position: fixed; top: 1.2rem; right: 1.5rem;
+      background: rgba(0,245,255,.06); border: 1px solid var(--border); color: var(--muted);
+      width: 42px; height: 42px; cursor: pointer; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center; z-index: 10;
+      transition: all .3s;
+    }
+    .pd-close:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .pd-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;
+    }
+    @media (max-width: 640px) { .pd-grid { grid-template-columns: 1fr; } }
+
+    .pd-img-wrap {
+      background: #f5f7fc; aspect-ratio: 1/1;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+    .pd-img-wrap img {
+      width: 100%; height: 100%; object-fit: contain; padding: 2rem;
+    }
+
+    .pd-cat {
+      font-family: 'Share Tech Mono', monospace; font-size: .65rem;
+      letter-spacing: 3px; color: var(--cyan); text-transform: uppercase;
+      margin-bottom: .6rem;
+    }
+    .pd-name {
+      font-family: 'Orbitron', monospace; font-size: clamp(1.1rem,3vw,1.6rem);
+      font-weight: 700; line-height: 1.25; color: #fff; margin-bottom: 1.2rem;
+    }
+    .pd-price {
+      font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 700;
+      color: var(--cyan); text-shadow: 0 0 18px rgba(0,245,255,.4);
+      margin-bottom: 1.5rem;
+    }
+    .pd-desc {
+      font-size: .95rem; line-height: 1.75; color: rgba(221,238,255,.75);
+      margin-bottom: 1.75rem;
+    }
+    .pd-specs-title {
+      font-family: 'Orbitron', monospace; font-size: .65rem; font-weight: 700;
+      letter-spacing: 3px; color: var(--cyan); text-transform: uppercase;
+      margin-bottom: .75rem; padding-bottom: .5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .pd-specs {
+      list-style: none; margin-bottom: 2rem;
+    }
+    .pd-specs li {
+      font-size: .875rem; color: var(--text); padding: .35rem 0;
+      border-bottom: 1px solid rgba(0,245,255,.05);
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .pd-specs li::before {
+      content: '▸'; color: var(--cyan); font-size: .7rem; flex-shrink: 0;
+    }
+    .pd-actions {
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .pd-qty-ctrl {
+      display: flex; align-items: center; gap: 0;
+      border: 1px solid var(--border);
+    }
+    .pd-qty-btn {
+      background: transparent; border: none; color: var(--cyan);
+      width: 36px; height: 40px; cursor: pointer; font-size: 1.1rem;
+      transition: background .2s;
+    }
+    .pd-qty-btn:hover { background: rgba(0,245,255,.08); }
+    .pd-qty-val {
+      width: 36px; text-align: center; font-family: 'Share Tech Mono', monospace;
+      font-size: .85rem; color: var(--text);
+    }
+    .pd-atc {
+      flex: 1; min-width: 140px;
+      font-family: 'Orbitron', monospace; font-size: .7rem; font-weight: 700;
+      letter-spacing: 2px; padding: .75rem 1.25rem;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      border: none; color: #000; cursor: pointer;
+      clip-path: polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+      transition: filter .2s;
+    }
+    .pd-atc:hover { filter: brightness(1.15); }
+    .pd-atc.on { background: linear-gradient(135deg, #00a87a, #00f5b0); }
+    .pd-price-line { margin-bottom: .4rem; }
   </style>
 </head>
 <body>
@@ -790,6 +891,34 @@
   </footer>
 
 </div><!-- /wrap -->
+
+<!-- PRODUCT DETAIL OVERLAY -->
+<div class="pd-overlay" id="pdOverlay">
+  <button class="pd-close" onclick="closeProduct()">✕</button>
+  <div class="pd-inner">
+    <div class="pd-grid">
+      <div class="pd-img-wrap">
+        <img id="pd-img" src="" alt="">
+      </div>
+      <div>
+        <div class="pd-cat" id="pd-cat"></div>
+        <div class="pd-name" id="pd-name"></div>
+        <div class="pd-price" id="pd-price"></div>
+        <p class="pd-desc" id="pd-desc"></p>
+        <div class="pd-specs-title">Specifications</div>
+        <ul class="pd-specs" id="pd-specs"></ul>
+        <div class="pd-actions">
+          <div class="pd-qty-ctrl">
+            <button class="pd-qty-btn" onclick="pdChangeQty(-1)">−</button>
+            <div class="pd-qty-val" id="pd-qty-val">1</div>
+            <button class="pd-qty-btn" onclick="pdChangeQty(1)">+</button>
+          </div>
+          <button class="pd-atc" id="pd-atc" onclick="pdAddCart()">ADD TO CART</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- CART PANEL -->
 <div class="cart-panel" id="cpanel">
@@ -950,84 +1079,108 @@
       cost:169.00, price:211.99,
       rating:4.7, reviews:128543, cat:"audio",
       img:"https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MME73?wid=600&hei=600&fmt=jpeg&qlt=95",
-      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan"
+      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan",
+      desc:"Experience music, calls, and more in an entirely new way with the third-generation AirPods. Featuring spatial audio with dynamic head tracking, adaptive EQ that automatically tunes music to your ears, and a contoured design for all-day comfort. The MagSafe charging case offers convenient wireless charging.",
+      specs:["Spatial Audio with dynamic head tracking","Adaptive EQ","Up to 6 hours listening (30 hrs with case)","MagSafe & Lightning charging case","IPX4 sweat & water resistant","Bluetooth 5.0"]
     },
     {
       id:2, name:"Anker Soundcore Q45 Headphones",
       cost:59.99, price:74.99,
       rating:4.5, reviews:45231, cat:"audio",
       img:"https://m.media-amazon.com/images/I/71Swqqe7XAL._AC_SL1500_.jpg",
-      source:"Amazon", lbl:"HOT DEAL", lblt:"lbl-pink"
+      source:"Amazon", lbl:"HOT DEAL", lblt:"lbl-pink",
+      desc:"The Soundcore Q45 delivers Hi-Res Audio with powerful active noise cancellation in a foldable, travel-friendly design. With 40 hours of playtime and multi-mode ANC, you can tune out the world on long journeys or focus sessions. The Soundcore app lets you fully customize your EQ profile.",
+      specs:["Active Noise Cancellation (ANC)","40-hour playtime (ANC off)","Hi-Res Audio certified","Foldable & lightweight design","App-based EQ customization","USB-C fast charging"]
     },
     {
       id:3, name:"Logitech MX Master 3S Mouse",
       cost:99.99, price:124.99,
       rating:4.8, reviews:89432, cat:"peripherals",
       img:"https://resource.logitech.com/w_692,c_lpad,ar_1:1,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-3s/gallery/mx-master-3s-mouse-top-view-graphite.png",
-      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold"
+      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold",
+      desc:"The MX Master 3S is the ultimate mouse for precision and productivity. Its MagSpeed electromagnetic scroll wheel lets you scroll through thousands of lines in seconds, while near-silent clicks keep your focus intact. Connect to up to 3 devices and switch between them seamlessly.",
+      specs:["8,000 DPI Darkfield sensor","MagSpeed electromagnetic scrolling","Near-silent clicks","Connect up to 3 devices (Bluetooth / USB)","70-day battery life","Ergonomic sculpted design"]
     },
     {
       id:4, name:"Samsung T7 Portable SSD 1TB",
       cost:89.99, price:112.99,
       rating:4.7, reviews:156789, cat:"storage",
       img:"https://m.media-amazon.com/images/P/B082YGLNGR.01._SCLZZZZZZZ_.jpg",
-      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan"
+      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan",
+      desc:"The Samsung T7 delivers blazing USB 3.2 Gen 2 transfer speeds up to 1,050 MB/s, making it ideal for editing 4K video, transferring large files, and backing up your entire drive on the go. Its compact, pocket-sized aluminum body is shock-resistant and lightweight enough to carry anywhere.",
+      specs:["Read up to 1,050 MB/s / Write 1,000 MB/s","USB 3.2 Gen 2 (USB-C)","AES 256-bit hardware encryption","Shock resistant (up to 2m drop)","Compact aluminum chassis","Compatible with PC, Mac, Android, iPad"]
     },
     {
       id:5, name:"Razer DeathAdder V3 Mouse",
       cost:69.99, price:87.99,
       rating:4.6, reviews:34521, cat:"peripherals",
       img:"https://m.media-amazon.com/images/P/B0B6XTDJS1.01._SCLZZZZZZZ_.jpg",
-      source:"Amazon", lbl:"NEW", lblt:"lbl-purple"
+      source:"Amazon", lbl:"NEW", lblt:"lbl-purple",
+      desc:"Engineered for esports athletes, the DeathAdder V3 is an ultra-lightweight wired mouse at just 59g. The Focus Pro 30K optical sensor tracks flawlessly on virtually any surface, while the ergonomic shape and 8 programmable buttons give you maximum control during intense gaming sessions.",
+      specs:["Focus Pro 30K optical sensor","Ultra-lightweight: 59g","8 programmable buttons","Razer Chroma RGB","Razer HyperSpeed technology","Ergonomic right-handed design"]
     },
     {
       id:6, name:"JBL Clip 4 Bluetooth Speaker",
       cost:69.95, price:87.99,
       rating:4.7, reviews:203456, cat:"audio",
       img:"https://m.media-amazon.com/images/P/B08PJ7JMQM.01._SCLZZZZZZZ_.jpg",
-      source:"Amazon", lbl:"HOT DEAL", lblt:"lbl-pink"
+      source:"Amazon", lbl:"HOT DEAL", lblt:"lbl-pink",
+      desc:"Clip your music anywhere with the JBL Clip 4. Its IP67 waterproof and dustproof rating means it goes wherever you go — pool, beach, or trail. The redesigned carabiner integrates directly into the speaker body, while JBL Pro Sound delivers bold audio despite its ultra-compact size.",
+      specs:["IP67 waterproof & dustproof","10-hour battery life","Integrated carabiner clip","Bluetooth 5.1","JBL Pro Sound","USB-C charging"]
     },
     {
       id:7, name:"Anker 737 Power Bank 24000mAh",
       cost:109.99, price:137.99,
       rating:4.6, reviews:67890, cat:"accessories",
       img:"https://m.media-amazon.com/images/P/B09VPHVT2Z.01._SCLZZZZZZZ_.jpg",
-      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold"
+      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold",
+      desc:"The Anker 737 is a powerhouse portable charger with 140W max output — enough to charge a MacBook Pro at full speed. Its real-time LED display shows exact battery percentage and wattage, while the 24,000mAh capacity can charge a smartphone up to 5 times. Recharges itself in just 1.5 hours.",
+      specs:["24,000mAh capacity","140W max output","2× USB-C + 1× USB-A ports","Recharges in ~1.5 hrs","Real-time power display","Airline carry-on approved"]
     },
     {
       id:8, name:"Govee RGBIC LED Strip 16.4ft",
       cost:59.99, price:74.99,
       rating:4.4, reviews:89123, cat:"accessories",
       img:"https://cdn.shopify.com/s/files/1/0512/3489/8105/files/0afc280080739c7db683f902791ff455_f62ee579-9253-421a-9b68-3819d65bde5f.png?v=1764665878",
-      source:"AliExpress", lbl:"HOT DEAL", lblt:"lbl-pink"
+      source:"AliExpress", lbl:"HOT DEAL", lblt:"lbl-pink",
+      desc:"Transform any room with Govee's RGBIC LED strips. Unlike standard RGB strips, RGBIC technology allows multiple colors to display simultaneously on a single strip — perfect for immersive gaming setups and mood lighting. Control via the Govee Home app or with Alexa and Google Assistant voice commands.",
+      specs:["RGBIC multi-color simultaneously","16.4ft (5m) length","16 million color options","Music sync mode","App + voice control (Alexa/Google)","Cuttable & connectable"]
     },
     {
       id:9, name:"Logitech C920 HD Pro Webcam",
       cost:79.99, price:99.99,
       rating:4.6, reviews:312654, cat:"peripherals",
       img:"https://resource.logitech.com/w_692,c_lpad,ar_1:1,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/webcams/c920s/gallery/c920s-gallery-1.png",
-      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan"
+      source:"Amazon", lbl:"BESTSELLER", lblt:"lbl-cyan",
+      desc:"The Logitech C920 has been the trusted webcam of streamers and professionals for years. Its glass lens delivers crisp Full HD 1080p video at 30fps, while dual stereo microphones with noise reduction capture clear audio without needing an external mic. Works instantly with Zoom, Teams, and Google Meet.",
+      specs:["Full HD 1080p at 30fps","Dual stereo mics with noise reduction","Autofocus with light correction","Compatible with Zoom / Teams / Meet","Universal clip for monitor or tripod","USB plug-and-play"]
     },
     {
       id:10, name:"Garmin Vivosmart 5 Fitness Tracker",
       cost:149.99, price:187.99,
       rating:4.3, reviews:28765, cat:"wearables",
       img:"https://res.garmin.com/en/products/010-02645-00/v/cf-lg-fd35ce34-6881-494f-a5c8-5a7e94cba980.jpg",
-      source:"eBay", lbl:"NEW", lblt:"lbl-purple"
+      source:"eBay", lbl:"NEW", lblt:"lbl-purple",
+      desc:"The Vivosmart 5 packs serious health monitoring into a slim, discreet wristband. Track your heart rate 24/7, monitor your blood oxygen (Pulse Ox), measure stress levels, and get detailed sleep analysis every night. It lasts up to 7 days on a single charge and syncs wirelessly with the Garmin Connect app.",
+      specs:["24/7 heart rate monitoring","Pulse Ox (SpO2) sensor","Stress & sleep tracking","Up to 7-day battery","Slim & lightweight design","Garmin Connect app sync"]
     },
     {
       id:11, name:"Sony WH-1000XM4 Headphones",
       cost:199.99, price:249.99,
       rating:4.8, reviews:456789, cat:"audio",
       img:"https://m.media-amazon.com/images/I/71o8Q5XJS5L._AC_SL1500_.jpg",
-      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold"
+      source:"Amazon", lbl:"TOP RATED", lblt:"lbl-gold",
+      desc:"The WH-1000XM4 sets the gold standard for wireless noise cancellation. Sony's HD Noise Cancelling Processor QN1 blocks ambient sound with breathtaking effectiveness, while LDAC technology streams Hi-Res Audio at up to 3× the data of standard Bluetooth. Multipoint pairing lets you connect two devices simultaneously.",
+      specs:["Industry-leading noise cancellation","LDAC Hi-Res Audio streaming","30-hour battery life","Multipoint Bluetooth (2 devices)","Speak-to-Chat auto-pause","Foldable travel design"]
     },
     {
       id:12, name:"Nintendo Switch Joy-Con (L/R Pair)",
       cost:79.99, price:99.99,
       rating:4.5, reviews:187654, cat:"accessories",
       img:"https://m.media-amazon.com/images/P/B01N6QJ58Y.01._SCLZZZZZZZ_.jpg",
-      source:"eBay", lbl:"BESTSELLER", lblt:"lbl-cyan"
+      source:"eBay", lbl:"BESTSELLER", lblt:"lbl-cyan",
+      desc:"Official Nintendo Switch Joy-Con controllers in a left/right pair. Featuring HD Rumble for nuanced haptic feedback, precise motion controls for immersive gameplay, and an IR motion camera in the right controller. Play in handheld mode attached to your Switch, or detach and share for local multiplayer.",
+      specs:["HD Rumble haptic feedback","6-axis motion controls","IR motion camera (right Joy-Con)","NFC for amiibo support","20-hour battery per controller","Works in all Switch play modes"]
     }
   ];
 
@@ -1051,6 +1204,8 @@
       const qty = cardQty[p.id] || 1;
       const d = document.createElement('div');
       d.className = 'card rv';
+      d.style.cursor = 'pointer';
+      d.onclick = () => openProduct(p.id);
       d.innerHTML = `
         <div class="cc-tr"></div><div class="cc-bl"></div>
         <div class="img-wrap">
@@ -1072,7 +1227,7 @@
             <div>
               <div class="p-price" id="pp${p.id}">${ils(p.price * qty)}</div>
             </div>
-            <button class="atc ${inCart?'on':''}" id="b${p.id}" onclick="addCart(${p.id})">
+            <button class="atc ${inCart?'on':''}" id="b${p.id}" onclick="event.stopPropagation();addCart(${p.id})">
               ${inCart?'ADDED ✓':'ADD TO CART'}
             </button>
           </div>
@@ -1225,6 +1380,62 @@
     document.getElementById('ckOverlay').classList.remove('open');
     document.body.style.overflow = '';
   }
+
+  /* ── PRODUCT DETAIL OVERLAY ── */
+  let pdCurrentId = null;
+  let pdQty = 1;
+
+  function openProduct(id) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+    pdCurrentId = id;
+    pdQty = cardQty[id] || 1;
+
+    document.getElementById('pd-img').src = p.img;
+    document.getElementById('pd-img').alt = p.name;
+    document.getElementById('pd-cat').textContent = p.cat;
+    document.getElementById('pd-name').textContent = p.name;
+    document.getElementById('pd-desc').textContent = p.desc;
+    document.getElementById('pd-qty-val').textContent = pdQty;
+    document.getElementById('pd-price').textContent = ils(p.price * pdQty);
+
+    const specsList = document.getElementById('pd-specs');
+    specsList.innerHTML = p.specs.map(s => `<li>${s}</li>`).join('');
+
+    const atc = document.getElementById('pd-atc');
+    const inCart = cart.some(c => c.id === id);
+    atc.textContent = inCart ? 'ADDED ✓' : 'ADD TO CART';
+    atc.className = 'pd-atc' + (inCart ? ' on' : '');
+
+    document.getElementById('pdOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeProduct() {
+    document.getElementById('pdOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function pdChangeQty(delta) {
+    pdQty = Math.max(1, Math.min(99, pdQty + delta));
+    document.getElementById('pd-qty-val').textContent = pdQty;
+    const p = PRODUCTS.find(x => x.id === pdCurrentId);
+    if (p) document.getElementById('pd-price').textContent = ils(p.price * pdQty);
+  }
+
+  function pdAddCart() {
+    if (!pdCurrentId) return;
+    cardQty[pdCurrentId] = pdQty;
+    addCart(pdCurrentId);
+    const atc = document.getElementById('pd-atc');
+    atc.textContent = 'ADDED ✓';
+    atc.classList.add('on');
+  }
+
+  /* Close overlay on background click */
+  document.getElementById('pdOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeProduct();
+  });
 
   /* Card number formatting */
   document.addEventListener('input', e=>{
