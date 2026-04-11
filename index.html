@@ -363,11 +363,6 @@
       font-family: 'Orbitron', monospace; font-size: 1.2rem; font-weight: 700;
       color: var(--cyan); text-shadow: 0 0 14px rgba(0,245,255,.35);
     }
-    .p-cost {
-      font-family: 'Share Tech Mono', monospace; font-size: .6rem;
-      color: var(--muted); text-decoration: line-through; display: block;
-      margin-top: .1rem;
-    }
     .atc {
       font-family: 'Rajdhani', sans-serif; font-size: .72rem; font-weight: 700;
       letter-spacing: 2px; text-transform: uppercase;
@@ -841,10 +836,6 @@
               <span>International Shipping</span>
               <span style="color:var(--cyan)">FREE</span>
             </div>
-            <div class="ck-summary-line">
-              <span>Estimated Delivery</span>
-              <span>5–10 business days</span>
-            </div>
             <div class="ck-summary-line total">
               <span>Total</span>
               <span id="ckTotal">$0.00</span>
@@ -1080,7 +1071,6 @@
           <div class="p-foot">
             <div>
               <div class="p-price" id="pp${p.id}">${ils(p.price * qty)}</div>
-              <div class="p-cost">Retail: ${ils(p.cost)}</div>
             </div>
             <button class="atc ${inCart?'on':''}" id="b${p.id}" onclick="addCart(${p.id})">
               ${inCart?'ADDED ✓':'ADD TO CART'}
